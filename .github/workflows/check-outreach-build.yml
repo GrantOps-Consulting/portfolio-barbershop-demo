@@ -1,0 +1,36 @@
+name: Check outreach build
+
+# The grantopsweb.co.uk copy of this demo is built by a Cloudflare Pages project with
+# `node scripts/build-outreach.mjs` (see README). This runs the same build and checks on every PR,
+# so a change that would put a grantopsconsulting.com reference or a missing noindex on the outreach
+# host fails here, before it reaches main. No secrets, no deploy: it only builds and reads dist/.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-outreach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build and check the outreach copy
+        run: node scripts/build-outreach.mjs
+
+      - name: Grep the built output for grantopsconsulting
+        run: |
+          if grep -rni grantopsconsulting dist/; then
+            echo "FAIL: dist/ mentions grantopsconsulting"
+            exit 1
+          fi
+          echo "0 grantopsconsulting matches in dist/"
