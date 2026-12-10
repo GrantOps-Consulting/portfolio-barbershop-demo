@@ -31,7 +31,8 @@ jobs:
         run: |
           aws s3 sync ./ "s3://${SITE_URL}" --delete \
             --exclude '.git/*' --exclude '.github/*' --exclude '.DS_Store' \
-            --exclude 'README.md' --exclude '*.md'
+            --exclude 'README.md' --exclude '*.md' \
+            --exclude 'scripts/*' --exclude 'dist/*'
 
       - name: Tag bucket with LastDeployedAt (merge with terraform-managed tags)
         continue-on-error: true
